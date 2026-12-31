@@ -1,9 +1,6 @@
 name: Validate examples
 
-# Validates every JSON document under examples/ against the spec's JSON Schema
-# via kg-validate-action. Each example is dispatched to the matching renderer
-# based on its top-level version field, then ajv-checked against the bundled
-# JSON Schema 2020-12 document.
+# Validates every JSON document under examples/ against aeo.schema.json.
 #
 # Fails the PR if any example regresses against the schema.
 
@@ -20,9 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: mizcausevic-dev/kg-validate-action@v0.1.0
+      - uses: actions/setup-python@v6
         with:
-          files: 'examples/**/*.json'
+          python-version: "3.12"
+      - run: pip install "jsonschema[format-nongpl]==4.26.0"
+      - run: python scripts/validate_examples.py
 
 # Least-privilege: read-only test/CI runs. GITHUB_TOKEN gets no write to
 # anything. The publish/release flows (where they exist) carry their own
